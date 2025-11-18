@@ -15,11 +15,11 @@ struct ContentView: View {
     @State private var lastNaturalOffset: CGFloat = 0
     @State private var headerOffset: CGFloat = 0
     @State private var isScrollingUp: Bool = false
+    @State private var headerHeight: CGFloat = 0
     
     var body: some View {
         GeometryReader {
             let safeArea = $0.safeAreaInsets
-            let headerHeight = 60 + safeArea.top
             
             ScrollView(.vertical) {
                 LazyVStack(spacing: 15) {
@@ -31,10 +31,13 @@ struct ContentView: View {
             }
             .safeAreaInset(edge: .top, spacing: 0) {
                 HeaderView()
-                    .padding(.bottom)
-                    .frame(height: headerHeight, alignment: .bottom)
                     .background(.background)
                     .offset(y: -headerOffset)
+                    .onGeometryChange(
+                        for: CGFloat.self,
+                        of: { $0.size.height },
+                        action: { headerHeight = $0 + safeArea.top }
+                    )
             }
             .onScrollGeometryChange(for: CGFloat.self) { proxy in
                 let maxHeight = proxy.contentSize.height - proxy.containerSize.height
@@ -62,7 +65,7 @@ struct ContentView: View {
             .onChange(of: isScrollingUp, { oldValue, newValue in
                 lastNaturalOffset = naturalScrolloffset - headerOffset
             })
-            .ignoresSafeArea(.container, edges: .top)
+//            .ignoresSafeArea(.container, edges: .top)
         }
     }
     @ViewBuilder
